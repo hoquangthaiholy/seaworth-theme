@@ -1,7 +1,7 @@
 <section class="section-projects" id="news" data-name="theme/news-grid" data-title="News & Insights Grid" data-category="theme" data-icon="megaphone" data-description="News & Insights grid with article cards, thumbnail images, category tags, and date.">
   <inspector-controls>
     <panel-body title="News Section Settings">
-      <text-control data-bind="viewAllLink" label="View All URL"></text-control>
+      <text-control data-bind="viewAllUrl" label="View All URL (leave empty for the language news list)"></text-control>
     </panel-body>
     <panel-body title="Articles Selection / 文章挑選">
       <post-picker 
@@ -20,7 +20,8 @@
         <h2 class="projects-h2" style="margin-bottom: 0px;" data-bind="sectionTitle">NEWS &amp; INSIGHTS</h2>
         <span style="font-family: var(--font-serif); font-size: var(--text-lg); font-weight: 400; color: var(--c-subtitle-blue); letter-spacing: 0.15em; display: block; margin-top: 16px;" data-bind="sectionSubtitle">最新動態 ‧ 產業洞察與公司快訊</span>
       </div>
-      <a href="#news" class="news-link-btn" data-bind="viewAllText">VIEW ALL NEWS →</a>
+      <a data-if="current_lang_code == 'en'" href="{{ viewAllUrl | default:'/en/corporate-news-en/' }}" class="news-link-btn"><span data-bind="viewAllText">VIEW ALL NEWS →</span></a>
+      <a data-else href="{{ viewAllUrl | default:'/corporate-news/' }}" class="news-link-btn"><span data-bind="viewAllText">VIEW ALL NEWS →</span></a>
     </div>
 
     <div class="projects-4-grid">

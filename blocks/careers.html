@@ -16,7 +16,11 @@
             <span class="en-poetic-lead" style="color: rgba(255,255,255,0.6);" data-bind="lead">JOIN SEAWORTH</span>
             <h2 class="serif" data-bind="title">加入海沃，與世界共榮共善</h2>
             <p data-bind="desc">海沃控股誠摯歡迎具備專業熱忱的夥伴加入，一同深耕遠洋漁業、共善治理與永續發展志業。完整職缺資訊已同步公告於人力銀行招募頁面。</p>
-            <a href="#" class="sp-cta-btn" data-bind="btnLink">前往人力銀行招募頁面 <i data-lucide="arrow-right" style="width:14px; height:14px;"></i></a>
+            <a href="#" class="sp-cta-btn" data-bind="btnLink">
+                <span data-if="current_lang_code == 'en'">View Open Positions</span>
+                <span data-else data-bind="btnLabel">前往人力銀行招募頁面</span>
+                <i data-lucide="arrow-right" style="width:14px; height:14px;"></i>
+            </a>
         </div>
     </div>
 </section>

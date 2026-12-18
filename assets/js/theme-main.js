@@ -103,25 +103,6 @@
 // --- Module 6 ---
 lucide.createIcons();
 
-        function handleFormSubmit(e) {
-            e.preventDefault();
-
-            const serviceInput = document.getElementById('serviceSelect');
-            if (serviceInput && !serviceInput.value) {
-                document.getElementById('serviceSelectTrigger').focus();
-                return;
-            }
-
-            const toast = document.getElementById('blanzToast');
-            toast.style.display = 'flex';
-
-            document.getElementById('blanzContactForm').reset();
-
-            setTimeout(() => {
-                toast.style.display = 'none';
-            }, 4500);
-        }
-
 // --- Module 7 ---
 (function() {
             const wrap = document.getElementById('serviceSelectCustom');
@@ -132,29 +113,122 @@ lucide.createIcons();
             const items = Array.from(list.querySelectorAll('li'));
             const hiddenInput = document.getElementById('serviceSelect');
             const placeholderText = valueEl.textContent;
+            let activeIndex = -1;
 
-            function close() {
+            if (!list.id) list.id = 'serviceSelectList';
+            trigger.setAttribute('aria-controls', list.id);
+            list.setAttribute('aria-labelledby', trigger.id || 'serviceSelectTrigger');
+            items.forEach((item, index) => {
+                if (!item.id) item.id = 'service-option-' + index;
+                item.setAttribute('role', 'option');
+                item.setAttribute('aria-selected', 'false');
+            });
+
+            function isOpen() {
+                return wrap.classList.contains('is-open');
+            }
+            function selectedIndex() {
+                return items.findIndex(item => item.classList.contains('is-active') || (hiddenInput.value && item.getAttribute('data-value') === hiddenInput.value));
+            }
+            function setActive(index, scroll) {
+                if (!items.length) return;
+                activeIndex = (index + items.length) % items.length;
+                items.forEach((item, i) => {
+                    const isActive = i === activeIndex;
+                    item.classList.toggle('is-active', isActive);
+                    item.setAttribute('aria-selected', isActive ? 'true' : 'false');
+                });
+                trigger.setAttribute('aria-activedescendant', items[activeIndex].id);
+                if (scroll !== false && items[activeIndex].scrollIntoView) {
+                    items[activeIndex].scrollIntoView({ block: 'nearest' });
+                }
+            }
+            function close(returnFocus) {
                 wrap.classList.remove('is-open');
                 trigger.setAttribute('aria-expanded', 'false');
+                trigger.removeAttribute('aria-activedescendant');
+                if (returnFocus) trigger.focus();
             }
-            function open() {
+            function open(startIndex) {
                 wrap.classList.add('is-open');
                 trigger.setAttribute('aria-expanded', 'true');
+                if (typeof startIndex === 'number') {
+                    setActive(startIndex);
+                } else {
+                    const idx = selectedIndex();
+                    setActive(idx >= 0 ? idx : 0);
+                }
+            }
+            function selectItem(item) {
+                items.forEach(i => {
+                    const active = i === item;
+                    i.classList.toggle('is-active', active);
+                    i.setAttribute('aria-selected', active ? 'true' : 'false');
+                });
+                activeIndex = items.indexOf(item);
+                hiddenInput.value = item.getAttribute('data-value') || '';
+                valueEl.textContent = item.textContent;
+                valueEl.classList.remove('is-placeholder');
+                hiddenInput.dispatchEvent(new Event('change', { bubbles: true }));
+                close(true);
             }
 
             trigger.addEventListener('click', (e) => {
                 e.stopPropagation();
-                wrap.classList.contains('is-open') ? close() : open();
+                isOpen() ? close() : open();
+            });
+
+            trigger.addEventListener('keydown', (e) => {
+                const key = e.key;
+                if (key === 'Enter' || key === ' ') {
+                    e.preventDefault();
+                    if (!isOpen()) {
+                        open();
+                    } else if (activeIndex >= 0) {
+                        selectItem(items[activeIndex]);
+                    } else {
+                        close();
+                    }
+                    return;
+                }
+                if (key === 'ArrowDown' || key === 'ArrowUp') {
+                    e.preventDefault();
+                    if (!isOpen()) {
+                        const idx = selectedIndex();
+                        if (idx >= 0) {
+                            open(idx);
+                        } else {
+                            open(key === 'ArrowDown' ? 0 : items.length - 1);
+                        }
+                    } else {
+                        setActive(activeIndex + (key === 'ArrowDown' ? 1 : -1));
+                    }
+                    return;
+                }
+                if (key === 'Home' || key === 'End') {
+                    if (isOpen()) {
+                        e.preventDefault();
+                        setActive(key === 'Home' ? 0 : items.length - 1);
+                    }
+                    return;
+                }
+                if (key === 'Escape' || key === 'Esc') {
+                    if (isOpen()) {
+                        e.preventDefault();
+                        close(true);
+                    }
+                    return;
+                }
+                if (key === 'Tab') {
+                    close();
+                }
             });
 
             items.forEach(item => {
-                item.addEventListener('click', () => {
-                    items.forEach(i => i.classList.remove('is-active'));
-                    item.classList.add('is-active');
-                    hiddenInput.value = item.getAttribute('data-value');
-                    valueEl.textContent = item.textContent;
-                    valueEl.classList.remove('is-placeholder');
-                    close();
+                item.addEventListener('click', () => selectItem(item));
+                item.addEventListener('mouseenter', () => {
+                    const idx = items.indexOf(item);
+                    if (idx !== -1) setActive(idx, false);
                 });
             });
 
@@ -162,18 +236,64 @@ lucide.createIcons();
                 if (!wrap.contains(e.target)) close();
             });
             document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape') close();
+                if ((e.key === 'Escape' || e.key === 'Esc') && isOpen() && !wrap.contains(document.activeElement)) close();
             });
 
-            // 表單重置時，把自訂下拉的顯示狀態也還原成預設提示文字
+            // Reset the custom select UI (and hidden value) with the form.
             const form = document.getElementById('blanzContactForm');
             if (form) {
                 form.addEventListener('reset', () => {
-                    items.forEach(i => i.classList.remove('is-active'));
+                    items.forEach(i => {
+                        i.classList.remove('is-active');
+                        i.setAttribute('aria-selected', 'false');
+                    });
+                    hiddenInput.value = '';
                     valueEl.textContent = placeholderText;
                     valueEl.classList.add('is-placeholder');
+                    activeIndex = -1;
                     close();
                 });
+            }
+        })();
+
+// --- Crosslink arrows: keep the arrow with the label and align underlines ---
+(function() {
+            function enhanceCrosslinks() {
+                document.querySelectorAll('.sp-crosslink-row a').forEach(link => {
+                    if (link.dataset.crosslinkEnhanced) return;
+                    const text = link.textContent.trim();
+                    const startMatch = text.match(/^([←→])\s*(.*)$/s);
+                    const endMatch = text.match(/^(.*?)\s*([←→])$/s);
+                    if (!startMatch && !endMatch) return;
+
+                    link.textContent = '';
+                    const label = document.createElement('span');
+                    label.className = 'sp-crosslink-label';
+                    const arrow = document.createElement('span');
+                    arrow.className = 'sp-crosslink-arrow';
+                    arrow.setAttribute('aria-hidden', 'true');
+
+                    if (startMatch) {
+                        arrow.textContent = startMatch[1];
+                        label.textContent = startMatch[2];
+                        link.appendChild(arrow);
+                        link.appendChild(label);
+                        link.classList.add('has-arrow-start');
+                    } else {
+                        label.textContent = endMatch[1];
+                        arrow.textContent = endMatch[2];
+                        link.appendChild(label);
+                        link.appendChild(arrow);
+                        link.classList.add('has-arrow-end');
+                    }
+                    link.dataset.crosslinkEnhanced = '1';
+                });
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', enhanceCrosslinks);
+            } else {
+                enhanceCrosslinks();
             }
         })();
 

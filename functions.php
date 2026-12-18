@@ -283,4 +283,21 @@ function seaworth_register_article_block_styles() {
 }
 add_action( 'init', 'seaworth_register_article_block_styles' );
 
+/**
+ * Required fields for the Seaworth inquiry form, enforced server-side by Refine Lab Forms.
+ * The inquiry type is a hidden input behind the custom select, so the browser's native
+ * constraint validation does not catch it; both the front-end script and this list enforce it.
+ *
+ * @param string[] $required Required field keys.
+ * @param string   $form_id  Form identifier.
+ * @return string[]
+ */
+function seaworth_contact_required_fields( $required, $form_id ) {
+    if ( 'seaworth-contact' === $form_id ) {
+        return array( 'inquiry_type', 'name', 'company', 'email', 'subject', 'message' );
+    }
+    return $required;
+}
+add_filter( 'refinelab_forms_required_fields', 'seaworth_contact_required_fields', 10, 2 );
+
 

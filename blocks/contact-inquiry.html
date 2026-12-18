@@ -27,27 +27,27 @@
         </ul>
 
         <div style="font-size: var(--text-xs); color: var(--c-muted); letter-spacing: 0.08em;">
-          <strong>營運總部：</strong> <span data-bind="hqAddress">台灣高雄市前鎮區漁港核心園區</span>
+          <strong data-if="current_lang_code == 'en'">Headquarters:</strong><strong data-else data-bind="hqLabel">營運總部：</strong> <span data-bind="hqAddress">台灣高雄市前鎮區漁港核心園區</span>
         </div>
       </div>
 
       <!-- 右側極簡下劃線表單 -->
       <div class="form-poetic-box reveal delay-2">
-        <form id="blanzContactForm" data-form="seaworth-contact" data-form-label="Contact & Inquiry Form" data-response="toast">
+        <form id="blanzContactForm" method="post" accept-charset="UTF-8" data-form="seaworth-contact" data-form-label="Contact & Inquiry Form" data-response="toast">
           <div class="form-line-group">
             <label class="form-line-label" for="serviceSelectTrigger" data-bind="serviceLabel">SELECT INQUIRY TYPE *</label>
             <div class="custom-select" id="serviceSelectCustom">
-              <button type="button" class="custom-select-trigger" id="serviceSelectTrigger" aria-haspopup="listbox" aria-expanded="false">
+              <button type="button" class="custom-select-trigger" id="serviceSelectTrigger" aria-haspopup="listbox" aria-controls="serviceSelectList" aria-expanded="false">
                 <span class="custom-select-value is-placeholder" data-bind="servicePlaceholder">請選擇洽詢事項類別</span>
                 <i data-lucide="chevron-down" class="custom-select-chevron"></i>
               </button>
-              <ul class="custom-select-list" role="listbox" tabindex="-1">
+              <ul class="custom-select-list" id="serviceSelectList" role="listbox" aria-labelledby="serviceSelectTrigger" tabindex="-1">
                 <li role="option" data-repeater="inquiryOptions" data-repeater-item-label="optLabel" data-label="Inquiry Option" data-bind="optValue" data-bind-prop="data-value" data-value="IR"><span data-bind="optLabel">投資人關係洽詢 (invest@seaworthholding.com)</span></li>
                 <li role="option" data-repeater="inquiryOptions" data-repeater-item-label="optLabel" data-label="Inquiry Option" data-bind="optValue" data-bind-prop="data-value" data-value="Partnership"><span data-bind="optLabel">商務合作與業務洽詢 (partnership@seaworthholding.com)</span></li>
                 <li role="option" data-repeater="inquiryOptions" data-repeater-item-label="optLabel" data-label="Inquiry Option" data-bind="optValue" data-bind-prop="data-value" data-value="PR"><span data-bind="optLabel">公共關係與媒體事務 (press@seaworthholding.com)</span></li>
                 <li role="option" data-repeater="inquiryOptions" data-repeater-item-label="optLabel" data-label="Inquiry Option" data-bind="optValue" data-bind-prop="data-value" data-value="Other"><span data-bind="optLabel">其他事宜</span></li>
               </ul>
-              <input type="hidden" id="serviceSelect" name="service" data-form-field="inquiry_type" required />
+              <input type="hidden" id="serviceSelect" name="service" data-form-field="inquiry_type" required aria-hidden="true" />
             </div>
           </div>
 

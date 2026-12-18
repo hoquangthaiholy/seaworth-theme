@@ -6437,3 +6437,120 @@ body:not(.home) .contact-poetic-section:where(.wp-block-theme-contact-inquiry) {
     }
     .sp-dark-card-cells > .sp-dark-card:last-child { border-bottom: none; }
 }
+
+
+/* ==========================================================================
+   Mobile / accessibility fixes (acceptance report 2026-12)
+   ========================================================================== */
+.custom-select-trigger:focus-visible {
+    outline: 2px solid var(--c-copper, #b87333);
+    outline-offset: 3px;
+}
+
+/* M06: keep the sphere labels inside the circles on narrow screens. */
+@media (max-width: 1024px) {
+    .sp-sphere-label {
+        padding: 4px;
+        font-size: clamp(9px, 2.5vw, 12px);
+        line-height: 1.15;
+        letter-spacing: 0.02em;
+        text-align: center;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+}
+
+/* M09: about manifesto paragraphs keep natural word spacing on mobile. */
+@media (max-width: 768px) {
+    .about-manifesto-text p {
+        text-align: left !important;
+        text-justify: none;
+        letter-spacing: normal !important;
+        overflow-wrap: break-word;
+    }
+}
+
+/* M04/M05: social responsibility cards read as a single column on mobile. */
+@media (max-width: 900px) {
+    .sp-dark-card-grid,
+    .sp-dark-card-cells {
+        width: 100%;
+    }
+    .sp-dark-card-cells {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) !important;
+        margin: 0;
+    }
+    .sp-dark-card-cells > .sp-dark-card {
+        grid-column: auto !important;
+        flex: none;
+        width: 100%;
+        min-width: 0;
+        height: auto;
+        padding: 32px 8px;
+        border-right: none;
+        border-bottom: 1px solid var(--c-copper-light);
+    }
+    .sp-dark-card-cells > .sp-dark-card:last-child {
+        border-bottom: none;
+    }
+    .sp-dark-card h3,
+    .sp-dark-card p {
+        overflow-wrap: break-word;
+    }
+}
+
+/* M10-M14: independent crosslink buttons, equal-height underlines, stacked on narrow screens. */
+.sp-crosslink-row {
+    align-items: stretch;
+    gap: 16px 32px;
+}
+.sp-crosslink-row a {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 0.45em;
+    max-width: 100%;
+    line-height: 1.45;
+}
+.sp-crosslink-row a.has-arrow-start {
+    align-items: flex-start;
+}
+.sp-crosslink-row a .sp-crosslink-label {
+    min-width: 0;
+}
+.sp-crosslink-row a .sp-crosslink-arrow {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+.sp-crosslink-row a.has-arrow-end {
+    justify-content: space-between;
+}
+.sp-crosslink-row a.has-arrow-end .sp-crosslink-label {
+    flex: 1 1 auto;
+}
+@media (max-width: 767px) {
+    .sp-crosslink-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        padding-top: 20px;
+        margin-top: 30px;
+    }
+    .sp-crosslink-row a {
+        display: flex;
+        width: 100%;
+        padding: 12px 0 8px;
+        box-sizing: border-box;
+    }
+    .sp-crosslink-row a + a {
+        border-top: 1px solid var(--c-line, rgba(0, 0, 0, 0.12));
+    }
+    .sp-crosslink-row a::after {
+        bottom: 0;
+        left: 0;
+        width: 100%;
+    }
+    .sp-crosslink-row a:hover::after {
+        width: 0%;
+    }
+}
