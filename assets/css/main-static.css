@@ -463,59 +463,58 @@ h6, .h6, .wp-block-heading:is(h6) {
             font-style: normal;
         }
 
-/* 全站 Loading 效果 */
-        .site-loader {
-            position: fixed;
-            inset: 0;
-            z-index: 9999;
-            background: var(--c-canvas);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
-            transition: opacity 0.9s var(--ease-poetic), visibility 0.9s var(--ease-poetic);
-        }
+/* Site loading indicator */
+.site-loader {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    background: var(--c-canvas);
+    pointer-events: none;
+}
 
-.site-loader.is-hidden {
-            opacity: 0;
-            visibility: hidden;
-            pointer-events: none;
-        }
+.site-loader[hidden] {
+    display: none;
+}
 
 .site-loader-mark {
-            width: 40px;
-            height: auto;
-            opacity: 0;
-            animation: loader-mark-in 1s var(--ease-poetic) 0.1s forwards;
-        }
+    width: 40px;
+    height: 40px;
+}
+
+.site-loader:not([hidden]) .site-loader-mark {
+    background: url("../logo-icon.png") center / contain no-repeat;
+}
 
 .site-loader-line {
-            width: 0;
-            height: 1px;
-            background: var(--c-ink);
-            animation: loader-line-pulse 2.2s ease-in-out 0.3s infinite;
-        }
+    width: 48px;
+    height: 1px;
+    background: var(--c-ink);
+    opacity: 0.55;
+}
 
 .site-loader-text {
-            font-family: var(--font-display);
-            font-size: var(--text-tiny);
-            letter-spacing: 0.35em;
-            text-transform: uppercase;
-            color: var(--c-subtitle-blue);
-            opacity: 0;
-            animation: loader-mark-in 1s var(--ease-poetic) 0.3s forwards;
-        }
+    font-family: var(--font-display);
+    font-size: var(--text-tiny);
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--c-subtitle-blue);
+}
 
-@keyframes loader-mark-in {
-            from { opacity: 0; transform: translateY(8px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
+@media (prefers-reduced-motion: no-preference) {
+    .site-loader-line {
+        animation: site-loader-pulse 1.2s ease-in-out infinite alternate;
+    }
+}
 
-@keyframes loader-line-pulse {
-            0%, 100% { width: 0; opacity: 0; }
-            50% { width: 64px; opacity: 0.55; }
-        }
+@keyframes site-loader-pulse {
+    from { transform: scaleX(0.3); }
+    to { transform: scaleX(1); }
+}
 
 /* 版面容器與格線 */
         .blanz-container {
@@ -2846,25 +2845,6 @@ transform: scale(1.08);
 
 .sp-hero.is-revealed img {
 transform: scale(1);
-}
-
-.sp-hero-inner > * {
-opacity: 0;
-            transform: translateY(24px);
-            transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.sp-hero.is-revealed .sp-hero-inner > * {
-opacity: 1;
-            transform: translateY(0);
-}
-
-.sp-hero-inner > *:nth-child(2) {
-transition-delay: 0.1s;
-}
-
-.sp-hero-inner > *:nth-child(3) {
-transition-delay: 0.2s;
 }
 
 .delay-4 {

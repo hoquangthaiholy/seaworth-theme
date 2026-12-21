@@ -15,35 +15,6 @@
         return;
     }
 
-// --- Module 3 ---
-(function() {
-            const loader = document.getElementById('siteLoader');
-            if (!loader) return;
-            const MIN_DISPLAY = 1500; // 最短顯示時間，避免快取時一閃而過，看不清楚內容
-            const shownAt = performance.now();
-
-            // Safety timeout: ensure preloader dismisses within max 3500ms even if external resources lag
-            const maxTimer = setTimeout(hide, 3500);
-
-            function hide() {
-                clearTimeout(maxTimer);
-                const wait = Math.max(0, MIN_DISPLAY - (performance.now() - shownAt));
-                setTimeout(() => {
-                    loader.classList.add('is-hidden');
-                    window.dispatchEvent(new Event('siteLoaderHidden'));
-                    setTimeout(() => {
-                        loader.remove();
-                    }, 900);
-                }, wait);
-            }
-
-            if (document.readyState === 'complete') {
-                hide();
-            } else {
-                window.addEventListener('load', hide);
-            }
-        })();
-
 // --- Module 4 ---
 (function() {
             const header = document.querySelector('.blanz-header');
@@ -788,55 +759,17 @@ lucide.createIcons();
                 });
             });
 
-            // 建立 IntersectionObserver 進行平滑入場監控
-            // 等待全站 Loading 畫面淡出後才開始觀察，避免入場動畫在 Loading 遮罩後面就播完，使用者完全看不到
-            let revealStarted = false;
-            function startRevealObserver() {
-                if (revealStarted) return;
-                revealStarted = true;
-                const observer = new IntersectionObserver((entries, obs) => {
-                    entries.forEach(entry => {
-                        if (entry.isIntersecting) {
-                            entry.target.classList.add('in');
-                            obs.unobserve(entry.target); // 動畫觸發一次即解綁，節省效能
-                        }
-                    });
-                }, {
-                    threshold: 0.05,
-                    rootMargin: '0px 0px 0px 0px'
+            const observer = new IntersectionObserver((entries, obs) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('in');
+                        obs.unobserve(entry.target);
+                    }
                 });
+            }, { threshold: 0.05 });
 
-                document.querySelectorAll('.reveal, .reveal-trigger').forEach(el => observer.observe(el));
-            }
-
-            // 封面圖入場 (Subpage Hero Entrance Animation)
-            let heroRevealed = false;
-            function revealHero() {
-                if (heroRevealed) return;
-                heroRevealed = true;
-                document.querySelectorAll('.sp-hero').forEach(el => el.classList.add('is-revealed'));
-            }
-
-            if (document.getElementById('siteLoader')) {
-                window.addEventListener('siteLoaderHidden', () => {
-                    startRevealObserver();
-                    revealHero();
-                }, { once: true });
-                setTimeout(() => {
-                    startRevealObserver();
-                    revealHero();
-                }, 3000); // Fallback: đề phòng loader dismiss nhanh hoặc không bắt được event
-            } else {
-                if (document.readyState === 'loading') {
-                    document.addEventListener('DOMContentLoaded', () => {
-                        startRevealObserver();
-                        revealHero();
-                    });
-                } else {
-                    startRevealObserver();
-                    revealHero();
-                }
-            }
+            document.querySelectorAll('.reveal, .reveal-trigger').forEach(el => observer.observe(el));
+            document.querySelectorAll('.sp-hero').forEach(el => el.classList.add('is-revealed'));
         })();
 
 // --- Module 10 ---

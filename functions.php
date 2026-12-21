@@ -90,15 +90,16 @@ function seaworth_enqueue_assets() {
         get_template_directory_uri() . '/assets/js/simplex-noise.min.js',
         array(),
         '2.4.0',
-        true
+        array( 'in_footer' => true, 'strategy' => 'defer' )
     );
 
+    $lucide_path = '/assets/js/lucide-frontend.min.js';
     wp_enqueue_script(
         'lucide-icons',
-        get_template_directory_uri() . '/assets/js/lucide.min.js',
+        get_template_directory_uri() . $lucide_path,
         array(),
-        'latest',
-        true
+        filemtime( get_template_directory() . $lucide_path ),
+        array( 'in_footer' => true, 'strategy' => 'defer' )
     );
 
     // 5. Complete Frontend Animation & Interactive Suite from static HTML
@@ -109,7 +110,7 @@ function seaworth_enqueue_assets() {
         get_template_directory_uri() . '/assets/js/theme-main.js',
         array( 'simplex-noise', 'lucide-icons' ),
         $theme_main_ver,
-        true
+        array( 'in_footer' => true, 'strategy' => 'defer' )
     );
 
     // Localize theme and assets directory URIs for dynamic scripts
@@ -166,54 +167,52 @@ function seaworth_editor_assets() {
 add_action( 'enqueue_block_editor_assets', 'seaworth_editor_assets' );
 
 /**
- * Render the site preloader markup on frontend only.
- *
- * Ensures the preloader is strictly excluded from WP Admin, block editor screens,
- * REST API requests, JSON requests, and editor canvas rendering.
+ * Render an initially hidden loading indicator for slow document loads.
  */
 function seaworth_render_preloader() {
-    static $rendered = false;
-    if ( $rendered ) {
-        return;
-    }
-
-    // Strictly frontend only: skip admin, REST API, JSON, or edit canvas
-    if ( is_admin() ) {
-        return;
-    }
-
-    if ( function_exists( 'wp_is_json_request' ) && wp_is_json_request() ) {
-        return;
-    }
-
-    if ( defined( 'REST_REQUEST' ) && REST_REQUEST ) {
+    if ( is_admin() || wp_is_json_request() || wp_is_serving_rest_request() ) {
         return;
     }
 
     if ( isset( $_GET['canvas'] ) && 'edit' === $_GET['canvas'] ) {
         return;
     }
-
-    if ( function_exists( 'get_current_screen' ) ) {
-        $screen = get_current_screen();
-        if ( $screen && $screen->is_block_editor() ) {
-            return;
-        }
-    }
-
-    $rendered = true;
-    $logo_url = get_template_directory_uri() . '/assets/logo-icon.png';
     ?>
-    <!-- 全站 Loading 效果：極簡置中 logomark + 呼吸細線，載入完成淡出 (Frontend only) -->
-    <div class="site-loader" id="siteLoader" aria-hidden="true">
-        <img src="<?php echo esc_url( $logo_url ); ?>" alt="" class="site-loader-mark" width="40" height="40" />
-        <div class="site-loader-line"></div>
-        <span class="site-loader-text">LOADING</span>
+    <div class="site-loader" id="siteLoader" aria-hidden="true" hidden>
+        <span class="site-loader-mark"></span>
+        <span class="site-loader-line"></span>
+        <span class="site-loader-text"><?php esc_html_e( 'Loading', 'seaworth' ); ?></span>
     </div>
     <?php
+    wp_print_inline_script_tag(
+        <<<'JS'
+(() => {
+    const loader = document.getElementById('siteLoader');
+    if (!loader) return;
+    if (document.readyState !== 'loading') {
+        loader.remove();
+        return;
+    }
+
+    const showTimer = setTimeout(() => {
+        if (document.readyState === 'loading') loader.hidden = false;
+    }, 200);
+    const safetyTimer = setTimeout(dismiss, 3000);
+
+    function dismiss() {
+        clearTimeout(showTimer);
+        clearTimeout(safetyTimer);
+        document.removeEventListener('readystatechange', dismiss);
+        loader.remove();
+    }
+
+    document.addEventListener('readystatechange', dismiss, { once: true });
+})();
+JS,
+        array( 'id' => 'seaworth-site-loader-init' )
+    );
 }
 add_action( 'wp_body_open', 'seaworth_render_preloader', 1 );
-add_action( 'wp_footer', 'seaworth_render_preloader', 999 );
 
 /**
  * Disable remote block patterns from WordPress.org Directory in Block Inserter.
@@ -289,15 +288,18 @@ add_action( 'init', 'seaworth_register_article_block_styles' );
  * constraint validation does not catch it; both the front-end script and this list enforce it.
  *
  * @param string[] $required Required field keys.
- * @param string   $form_id  Form identifier.
+ * @param string   $form_id     Form identifier.
+ * @param array    $fields      Submitted fields.
+ * @param string   $template_id Verified template identifier.
  * @return string[]
  */
-function seaworth_contact_required_fields( $required, $form_id ) {
-    if ( 'seaworth-contact' === $form_id ) {
+function seaworth_contact_required_fields( $required, $form_id, $fields = array(), $template_id = '' ) {
+    if ( 'seaworth-contact' === $template_id || 'seaworth-contact' === $form_id ) {
         return array( 'inquiry_type', 'name', 'company', 'email', 'subject', 'message' );
     }
     return $required;
 }
-add_filter( 'refinelab_forms_required_fields', 'seaworth_contact_required_fields', 10, 2 );
+add_filter( 'refinelab_forms_required_fields', 'seaworth_contact_required_fields', 10, 4 );
+add_filter( 'refinelab_forms_require_rendered_config', '__return_true' );
 
 
