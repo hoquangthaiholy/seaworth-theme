@@ -28,7 +28,8 @@
       <template data-for="item in articles">
         <a class="project-card-item" href="#" data-bind="item.url" data-bind-prop="href" style="color: inherit; text-decoration: none;">
           <div class="project-thumb-box">
-            <img src="/wp-content/themes/seaworth/assets/news/news-corporate.jpg" data-bind="item.thumb" alt="" />
+            <img data-if="item.thumb" data-bind="item.thumb" data-bind-prop="src" src="/wp-content/themes/seaworth/assets/news/news-corporate.jpg" alt="" />
+            <img data-else src="/wp-content/themes/seaworth/assets/news/news-corporate.jpg" alt="" />
           </div>
           <div class="project-card-body">
             <span class="project-card-tag" data-bind="item.meta">2026.08.15 ‧ CORPORATE</span>
