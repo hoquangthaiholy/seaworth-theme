@@ -1,7 +1,7 @@
 {
-  "version": "1.1.8",
-  "package": "https://github.com/hoquangthaiholy/seaworth-theme/releases/download/v1.1.8/seaworth-1.1.8.zip",
-  "sha256": "027636f593682e73f762e886c18b1da14f4438d80404db34fabe309cc855a73f",
+  "version": "1.1.9",
+  "package": "https://github.com/hoquangthaiholy/seaworth-theme/releases/download/v1.1.9/seaworth-1.1.9.zip",
+  "sha256": "af001b9f27bfccfa4c1ae211fc67afc396f0622918e5894470e58bfc341aa29f",
   "requires": "6.6",
   "requires_php": "8.0",
   "released": "2026-12-23"
