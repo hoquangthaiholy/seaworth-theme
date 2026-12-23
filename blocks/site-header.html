@@ -86,17 +86,27 @@
 
       <ul class="nav-split-menu">
         <li class="nav-lang-picker has-dropdown">
-          <a href="#" style="display: flex; align-items: center; gap: 4px;">
-            <span>{{current_lang_name}}</span> <i data-lucide="chevron-down"
-              style="width: 14px; height: 14px;"></i>
-          </a>
+          <template data-if="context.is_editor">
+            <a href="#" style="display: flex; align-items: center; gap: 4px;">
+              <span>English</span> <i data-lucide="chevron-down"
+                style="width: 14px; height: 14px;"></i>
+            </a>
+          </template>
+          <template data-else data-for="lang in languages">
+            <a href="#" data-if="!lang.is_current" data-bind="lang.url" data-bind-prop="href" style="display: flex; align-items: center; gap: 4px;">
+              <span data-bind="lang.name">English</span> <i data-lucide="chevron-down"
+                style="width: 14px; height: 14px;"></i>
+            </a>
+          </template>
           <div class="nav-dropdown">
             <div class="nav-dropdown-inner">
               <template data-if="context.is_editor">
-                <a href="#"><span>繁體中文</span></a>
+                <span class="is-active" aria-current="true">繁體中文</span>
+                <a href="#"><span>English</span></a>
               </template>
               <template data-else data-for="lang in languages">
-                <a href="#" data-if="!lang.is_current" data-bind="lang.url" data-bind-prop="href"><span data-bind="lang.name">繁體中文</span></a>
+                <span class="is-active" aria-current="true" data-if="lang.is_current" data-bind="lang.name">繁體中文</span>
+                <a href="#" data-else data-bind="lang.url" data-bind-prop="href"><span data-bind="lang.name">English</span></a>
               </template>
             </div>
           </div>
@@ -146,10 +156,12 @@
 
     <div class="nav-mobile-lang">
       <template data-if="context.is_editor">
-        <a href="#"><span>繁體中文</span></a>
+        <span class="is-active" aria-current="true">繁體中文</span>
+        <a href="#"><span>English</span></a>
       </template>
       <template data-else data-for="lang in languages">
-        <a href="#" data-if="!lang.is_current" data-bind="lang.url" data-bind-prop="href"><span data-bind="lang.name">繁體中文</span></a>
+        <span class="is-active" aria-current="true" data-if="lang.is_current" data-bind="lang.name">繁體中文</span>
+        <a href="#" data-else data-bind="lang.url" data-bind-prop="href"><span data-bind="lang.name">English</span></a>
       </template>
     </div>
   </div>

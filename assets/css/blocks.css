@@ -624,7 +624,8 @@ h6, .h6, .wp-block-heading:is(h6) {
             padding: 12px 22px;
         }
 
-.nav-dropdown a {
+.nav-dropdown a,
+.nav-dropdown span.is-active {
             display: block;
             font-family: var(--font-sans);
             font-size: var(--text-sm);
@@ -636,6 +637,12 @@ h6, .h6, .wp-block-heading:is(h6) {
             font-weight: 400;
             padding: 10px 14px;
             transition: color 0.3s ease;
+        }
+
+.nav-dropdown span.is-active {
+            color: var(--c-muted);
+            text-transform: uppercase;
+            cursor: default;
         }
 
 /* 一個連結被 hover 時，其他連結一起淡下去，形成群組明暗對比 */
@@ -751,11 +758,19 @@ body.nav-open {
     padding: 26px 2px 0;
 }
 
-.nav-mobile-lang a {
+.nav-mobile-lang a,
+.nav-mobile-lang span.is-active {
     font-size: var(--text-xs);
     letter-spacing: 0.15em;
     color: var(--c-muted);
+    text-transform: uppercase;
     text-decoration: none;
+}
+
+.nav-mobile-lang span.is-active {
+    color: var(--c-charcoal);
+    font-weight: 600;
+    cursor: default;
 }
 
 body.nav-open .nav-hamburger span:nth-child(1) { transform: translateY(7px) rotate(45deg); width: 24px; }
