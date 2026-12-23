@@ -96,8 +96,7 @@
                 <a href="#"><span>繁體中文</span></a>
               </template>
               <template data-else data-for="lang in languages">
-                <a href="#" class="is-active" data-if="lang.is_current" data-bind="lang.url" data-bind-prop="href"><span data-bind="lang.name">繁體中文</span></a>
-                <a href="#" data-else data-bind="lang.url" data-bind-prop="href"><span data-bind="lang.name">繁體中文</span></a>
+                <a href="#" data-if="!lang.is_current" data-bind="lang.url" data-bind-prop="href"><span data-bind="lang.name">繁體中文</span></a>
               </template>
             </div>
           </div>
@@ -150,8 +149,7 @@
         <a href="#"><span>繁體中文</span></a>
       </template>
       <template data-else data-for="lang in languages">
-        <a href="#" class="is-active" data-if="lang.is_current" data-bind="lang.url" data-bind-prop="href"><span data-bind="lang.name">繁體中文</span></a>
-        <a href="#" data-else data-bind="lang.url" data-bind-prop="href"><span data-bind="lang.name">繁體中文</span></a>
+        <a href="#" data-if="!lang.is_current" data-bind="lang.url" data-bind-prop="href"><span data-bind="lang.name">繁體中文</span></a>
       </template>
     </div>
   </div>
